@@ -3,9 +3,12 @@ package eu.kanade.tachiyomi.ui.setting.connection
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import androidx.annotation.Keep
 import android.graphics.Bitmap
+import android.net.http.SslError
 import android.webkit.JavascriptInterface
 import android.webkit.JsResult
+import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -36,6 +39,7 @@ import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.tachiyomi.data.connection.ConnectionManager
 import eu.kanade.tachiyomi.network.NetworkHelper
+import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.setDefaultSettings
 import eu.kanade.tachiyomi.util.system.toast
@@ -69,9 +73,22 @@ fun DiscordLoginScreen() {
     val context = LocalContext.current
 
     var currentUrl by remember { mutableStateOf(DISCORD_LOGIN_URL) }
+    val fingerprintSpooferEnabled = remember { WebViewUtil.isFingerprintSpooferActive(context) }
 
-    val webViewClient = remember {
+    val webViewClient = remember(fingerprintSpooferEnabled) {
         object : AccompanistWebViewClient() {
+            override fun onReceivedSslError(
+                view: WebView,
+                handler: SslErrorHandler,
+                error: SslError,
+            ) {
+                if (fingerprintSpooferEnabled) {
+                    handler.proceed()
+                } else {
+                    super.onReceivedSslError(view, handler, error)
+                }
+            }
+
             override fun onPageFinished(view: WebView, url: String?) {
                 super.onPageFinished(view, url)
                 url?.let {
@@ -235,6 +252,7 @@ fun DiscordLoginScreen() {
 
                 webView.addJavascriptInterface(
                     object {
+                        @Keep
                         @Suppress("unused")
                         @JavascriptInterface
                         fun onRetrieveToken(token: String) {
