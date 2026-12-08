@@ -1,9 +1,11 @@
 package eu.kanade.tachiyomi.ui.more
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.result.ResultEffect
@@ -17,6 +19,8 @@ import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.more.MoreScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
 import eu.kanade.presentation.more.settings.screen.openSettings
+import eu.kanade.tachiyomi.data.connection.discord.DiscordRPCService
+import eu.kanade.tachiyomi.data.connection.discord.DiscordScreen
 import eu.kanade.tachiyomi.data.download.DownloadManager
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.launch
 import mihon.core.navigation.AboutRoute
 import mihon.core.navigation.CategoryRoute
@@ -34,6 +39,7 @@ import mihon.presentation.core.util.isTabletUi
 
 @Composable
 fun MoreTab() {
+    val context = LocalContext.current
     val navigator = LocalNavigator.current
     val isTabletUi = isTabletUi()
     val viewModel = metroViewModel<MoreViewModel>()
@@ -56,6 +62,12 @@ fun MoreTab() {
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.More.reselectEventKey) {
         navigator.openSettings(twoPane = isTabletUi)
+    }
+
+    LaunchedEffect(Unit) {
+        DiscordRPCService.discordScope.launch {
+            DiscordRPCService.setScreen(context, DiscordScreen.MORE)
+        }
     }
 }
 
