@@ -15,10 +15,13 @@ import eu.kanade.presentation.history.HistoryScreen
 import eu.kanade.presentation.history.components.HistoryDeleteAllDialog
 import eu.kanade.presentation.history.components.HistoryDeleteDialog
 import eu.kanade.presentation.manga.DuplicateMangaDialog
+import eu.kanade.tachiyomi.data.connection.discord.DiscordRPCService
+import eu.kanade.tachiyomi.data.connection.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
 import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import mihon.core.navigation.CategoryRoute
 import mihon.core.navigation.LocalNavigator
 import mihon.core.navigation.MangaRoute
@@ -104,6 +107,9 @@ fun HistoryTab() {
     }
 
     LaunchedEffect(Unit) {
+        DiscordRPCService.discordScope.launch {
+            DiscordRPCService.setScreen(context, DiscordScreen.HISTORY)
+        }
         viewModel.events.collectLatest { e ->
             when (e) {
                 HistoryViewModel.Event.InternalError ->

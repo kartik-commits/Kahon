@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.ui.webview
 
 import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -9,8 +10,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.webview.WebViewScreenContent
+import eu.kanade.tachiyomi.data.connection.discord.DiscordRPCService
+import eu.kanade.tachiyomi.data.connection.discord.DiscordScreen
 import eu.kanade.tachiyomi.util.system.WebViewUtil
 import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.launch
 import mihon.app.di.appGraph
 import mihon.core.navigation.LocalAssistUrl
 import mihon.core.navigation.WebViewRoute
@@ -37,6 +41,17 @@ fun WebViewScreen(
         assistedMetroViewModel<WebViewViewModel, WebViewViewModel.Factory> { create(sourceId = route.sourceId) }
 
     val adBlockEngine = remember { context.appGraph.adBlockEngine }
+
+    DisposableEffect(Unit) {
+        DiscordRPCService.discordScope.launch {
+            DiscordRPCService.setScreen(context, DiscordScreen.WEBVIEW)
+        }
+        onDispose {
+            DiscordRPCService.discordScope.launch {
+                DiscordRPCService.setScreen(context, DiscordRPCService.lastUsedScreen)
+            }
+        }
+    }
 
     val headers by viewModel.headers.collectAsState()
     if (headers == null) {
