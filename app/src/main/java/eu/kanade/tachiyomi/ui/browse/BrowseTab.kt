@@ -9,12 +9,15 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.components.TabbedScreen
+import eu.kanade.tachiyomi.data.connection.discord.DiscordRPCService
+import eu.kanade.tachiyomi.data.connection.discord.DiscordScreen
 import eu.kanade.tachiyomi.ui.browse.extension.ExtensionsViewModel
 import eu.kanade.tachiyomi.ui.browse.extension.extensionsTab
 import eu.kanade.tachiyomi.ui.browse.migration.sources.migrateSourceTab
 import eu.kanade.tachiyomi.ui.browse.source.sourcesTab
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import kotlinx.coroutines.launch
 import mihon.core.navigation.GlobalSearchRoute
 import mihon.core.navigation.LocalNavigator
 import tachiyomi.i18n.MR
@@ -46,6 +49,9 @@ fun BrowseTab() {
 
     LaunchedEffect(Unit) {
         (context as? MainActivity)?.ready = true
+        DiscordRPCService.discordScope.launch {
+            DiscordRPCService.setScreen(context, DiscordScreen.BROWSE)
+        }
     }
 
     ResultEffect<BrowseShowExtensionsEvent> {

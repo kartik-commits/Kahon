@@ -220,6 +220,12 @@
             android:foregroundServiceType="shortService" />
 
         <service
+            android:name=".data.connection.discord.DiscordRPCService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <service
             android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
             android:enabled="false"
             android:exported="false">

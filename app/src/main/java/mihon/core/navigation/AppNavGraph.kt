@@ -5,7 +5,9 @@ import androidx.navigation3.runtime.NavKey
 import eu.kanade.presentation.more.settings.screen.SettingsAdvancedScreen
 import eu.kanade.presentation.more.settings.screen.SettingsAppearanceScreen
 import eu.kanade.presentation.more.settings.screen.SettingsBrowseScreen
+import eu.kanade.presentation.more.settings.screen.SettingsConnectionScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDataScreen
+import eu.kanade.presentation.more.settings.screen.SettingsDiscordScreen
 import eu.kanade.presentation.more.settings.screen.SettingsDownloadScreen
 import eu.kanade.presentation.more.settings.screen.SettingsLibraryScreen
 import eu.kanade.presentation.more.settings.screen.SettingsMainScreen
@@ -41,6 +43,8 @@ import eu.kanade.tachiyomi.ui.manga.notes.MangaNotesScreen
 import eu.kanade.tachiyomi.ui.manga.track.TrackInfoDialog
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
+import eu.kanade.tachiyomi.ui.setting.connection.DiscordLoginRoute
+import eu.kanade.tachiyomi.ui.setting.connection.DiscordLoginScreen
 import eu.kanade.tachiyomi.ui.stats.StatsScreen
 import eu.kanade.tachiyomi.ui.webview.WebViewScreen
 import mihon.feature.migration.config.MigrationConfigScreen
@@ -204,5 +208,14 @@ fun EntryProviderScope<NavKey>.appEntries() {
     }
     entry<SettingsTrackingScreen> {
         SettingsTrackingScreen.Content()
+    }
+    entry<SettingsConnectionScreen> {
+        SettingsConnectionScreen.Content()
+    }
+    entry<SettingsDiscordScreen> {
+        SettingsDiscordScreen.Content()
+    }
+    entry<DiscordLoginRoute> {
+        DiscordLoginScreen()
     }
 }

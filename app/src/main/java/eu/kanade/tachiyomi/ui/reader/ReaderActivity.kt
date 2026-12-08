@@ -82,6 +82,8 @@ import eu.kanade.presentation.reader.appbars.ReaderAppBars
 import eu.kanade.presentation.reader.components.ChapterNavigatorType
 import eu.kanade.presentation.reader.settings.ReaderSettingsDialog
 import eu.kanade.tachiyomi.R
+import eu.kanade.tachiyomi.data.connection.discord.DiscordRPCService
+import eu.kanade.tachiyomi.data.connection.discord.ReaderData
 import eu.kanade.tachiyomi.data.notification.NotificationReceiver
 import eu.kanade.tachiyomi.data.notification.Notifications
 import eu.kanade.tachiyomi.source.online.HttpSource
@@ -123,6 +125,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import mihon.app.di.appGraph
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
@@ -471,6 +474,9 @@ class ReaderActivity : BaseActivity() {
      */
     override fun finish() {
         viewModel.onActivityFinish()
+        DiscordRPCService.discordScope.launch(Dispatchers.IO) {
+            DiscordRPCService.setScreen(this@ReaderActivity, DiscordRPCService.lastUsedScreen)
+        }
         super.finish()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(
@@ -811,6 +817,22 @@ class ReaderActivity : BaseActivity() {
             viewModel.getChapterUrl()?.let { url ->
                 assistUrl = url
             }
+        }
+
+        val manga = viewModel.manga
+        val chapter = viewerChapters.currChapter.chapter
+        DiscordRPCService.discordScope.launch(Dispatchers.IO) {
+            DiscordRPCService.setReaderActivity(
+                context = this@ReaderActivity,
+                readerData = ReaderData(
+                    incognitoMode = appGraph.basePreferences.incognitoMode.get(),
+                    mangaId = manga?.id,
+                    mangaTitle = manga?.title,
+                    chapterTitle = chapter.name,
+                    chapterNumber = chapter.chapterNumber.takeIf { it >= 0 }?.toString(),
+                    thumbnailUrl = manga?.thumbnailUrl,
+                ),
+            )
         }
     }
 

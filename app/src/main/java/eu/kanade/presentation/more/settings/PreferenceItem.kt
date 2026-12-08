@@ -18,6 +18,7 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import eu.kanade.presentation.more.settings.widget.ConnectionPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.EditTextPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.InfoWidget
 import eu.kanade.presentation.more.settings.widget.ListPreferenceWidget
@@ -202,6 +203,14 @@ internal fun PreferenceItem(
                     isLoggedIn = isLoggedIn,
                     isRefreshing = isRefreshing,
                     onClick = { if (isLoggedIn) item.logout() else item.login() },
+                )
+            }
+            is Preference.PreferenceItem.ConnectionPreference -> {
+                val isLoggedIn = item.connection.isLoggedIn
+                ConnectionPreferenceWidget(
+                    service = item.connection,
+                    checked = isLoggedIn,
+                    onClick = { if (isLoggedIn) item.openSettings() else item.login() },
                 )
             }
             is Preference.PreferenceItem.InfoPreference -> {

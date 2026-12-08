@@ -27,6 +27,9 @@ import eu.kanade.presentation.library.components.LibraryContent
 import eu.kanade.presentation.library.components.LibraryToolbar
 import eu.kanade.presentation.manga.components.LibraryBottomActionMenu
 import eu.kanade.presentation.more.onboarding.GETTING_STARTED_URL
+import kotlinx.coroutines.launch
+import eu.kanade.tachiyomi.data.connection.discord.DiscordRPCService
+import eu.kanade.tachiyomi.data.connection.discord.DiscordScreen
 import eu.kanade.tachiyomi.data.library.LibraryUpdateWorker
 import eu.kanade.tachiyomi.ui.home.ShowBottomNavEvent
 import eu.kanade.tachiyomi.ui.home.TopLevelRoute
@@ -256,6 +259,12 @@ fun LibraryTab() {
 
     ResultEffect<LibrarySearchEvent> {
         viewModel.search(it.query)
+    }
+
+    LaunchedEffect(Unit) {
+        DiscordRPCService.discordScope.launch {
+            DiscordRPCService.setScreen(context, DiscordScreen.LIBRARY)
+        }
     }
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.Library.reselectEventKey) {
