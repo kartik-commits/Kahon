@@ -51,6 +51,7 @@
 
     <!-- Actions -->
     <string name="action_settings">Settings</string>
+    <string name="action_open_storage_settings">Storage settings</string>
     <string name="action_menu">Menu</string>
     <string name="action_filter">Filter</string>
     <string name="action_filter_bookmarked">Bookmarked</string>
@@ -666,6 +667,10 @@
     <string name="used_cache">Used: %1$s</string>
     <string name="cache_delete_error">Error occurred while clearing</string>
     <string name="pref_auto_clear_chapter_cache">Clear chapter cache on app launch</string>
+    <string name="low_storage_warning_title">Low storage</string>
+    <string name="low_storage_warning_banner">Low storage - tap for details</string>
+    <string name="low_storage_warning_message">You may experience issues when updating or installing extensions, as well as when reading or downloading manga. To ensure a smoother experience, please keep at least 2 GB of free storage space on your device.</string>
+    <string name="low_storage_warning_dont_show_again">Don\'t show again</string>
     <string name="export">Export</string>
     <string name="library_list">Library List</string>
     <string name="library_exported">Library Exported</string>

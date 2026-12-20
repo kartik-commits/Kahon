@@ -45,4 +45,9 @@ class BasePreferences(
         Preference.appStateKey("skipped_app_update"),
         "",
     )
+
+    val lowStorageWarningDontShowAgain: Preference<Boolean> = preferenceStore.getBoolean(
+        Preference.appStateKey("low_storage_warning_dont_show_again"),
+        false,
+    )
 }

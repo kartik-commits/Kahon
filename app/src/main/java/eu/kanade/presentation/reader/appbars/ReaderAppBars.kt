@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -66,6 +67,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.KeyboardArrowDown
 import mihon.icons.materialsymbols.rounded.KeyboardArrowUp
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.LocalTopBarBanner
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -116,6 +118,7 @@ fun ReaderAppBars(
         .surfaceColorAtElevation(3.dp)
         .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
     val navigatorInsets = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
+    val banner = LocalTopBarBanner.current
 
     Column(modifier = Modifier.fillMaxHeight()) {
         AnimatedVisibility(
@@ -148,6 +151,15 @@ fun ReaderAppBars(
                         onClickAutoScrollHelp = onClickAutoScrollHelp,
                     )
                 }
+                if (visible) {
+                    banner?.invoke()
+                }
+            }
+        }
+
+        if (!visible) {
+            Box(modifier = Modifier.statusBarsPadding()) {
+                banner?.invoke()
             }
         }
 

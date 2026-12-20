@@ -72,6 +72,9 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
+import eu.kanade.presentation.components.LowStorageWarningBannerProvider
+import eu.kanade.presentation.components.LowStorageWarningDialog
+import eu.kanade.presentation.components.rememberLowStorageWarningState
 import eu.kanade.presentation.reader.DisplayRefreshHost
 import eu.kanade.presentation.reader.OrientationSelectDialog
 import eu.kanade.presentation.reader.ReaderContentOverlay
@@ -234,6 +237,9 @@ class ReaderActivity : BaseActivity() {
             val colorOverlayBlendMode = remember(colorOverlayMode) {
                 ReaderPreferences.ColorFilterMode.getOrNull(colorOverlayMode)?.second
             }
+            val lowStorageWarning = rememberLowStorageWarningState(
+                dontShowAgainPreference = preferences.lowStorageWarningDontShowAgain,
+            )
 
             LaunchedEffect(brightness) { setWindowBrightness(brightness) }
 
@@ -252,52 +258,56 @@ class ReaderActivity : BaseActivity() {
             val keyScope = key(keyViewer) { rememberCoroutineScope() }
             val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
 
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(backgroundColor)
-                    .onPreviewKeyEvent { onKeyEvent(it, keyEasing, keyScope) }
-                    .focusRequester(focusRequester)
-                    .focusable()
-                    .pointerInput(Unit) {
-                        awaitEachGesture {
-                            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-                            navigationOverlayState.hide()
+            LowStorageWarningBannerProvider(state = lowStorageWarning) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(backgroundColor)
+                        .onPreviewKeyEvent { onKeyEvent(it, keyEasing, keyScope) }
+                        .focusRequester(focusRequester)
+                        .focusable()
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                                navigationOverlayState.hide()
+                            }
                         }
+                        .then(if (general.keepScreenOn) Modifier.keepScreenOn() else Modifier),
+                ) {
+                    ReaderViewer()
+
+                    if (isLoadingViewer) {
+                        LoadingScreen()
+                        return@Box
                     }
-                    .then(if (general.keepScreenOn) Modifier.keepScreenOn() else Modifier),
-            ) {
-                ReaderViewer()
 
-                if (isLoadingViewer) {
-                    LoadingScreen()
-                    return@Box
-                }
-
-                ReaderContentOverlay(
-                    brightness = brightness,
-                    color = colorOverlay.takeIf { colorOverlayEnabled },
-                    colorBlendMode = colorOverlayBlendMode,
-                )
-
-                if (!state.menuVisible && showPageNumber) {
-                    ReaderPageIndicator(
-                        currentPage = state.currentPage,
-                        totalPages = state.totalPages,
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .navigationBarsPadding(),
+                    ReaderContentOverlay(
+                        brightness = brightness,
+                        color = colorOverlay.takeIf { colorOverlayEnabled },
+                        colorBlendMode = colorOverlayBlendMode,
                     )
+
+                    if (!state.menuVisible && showPageNumber) {
+                        ReaderPageIndicator(
+                            currentPage = state.currentPage,
+                            totalPages = state.totalPages,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding(),
+                        )
+                    }
+
+                    if (flashOnPageChange) {
+                        DisplayRefreshHost(hostState = displayRefreshHost)
+                    }
+
+                    ReaderNavigationOverlay(state = navigationOverlayState)
+
+                    AppBars(state = state)
                 }
-
-                if (flashOnPageChange) {
-                    DisplayRefreshHost(hostState = displayRefreshHost)
-                }
-
-                ReaderNavigationOverlay(state = navigationOverlayState)
-
-                AppBars(state = state)
             }
+
+            LowStorageWarningDialog(state = lowStorageWarning)
 
             if (state.isLoadingAdjacentChapter) {
                 AlertDialog(

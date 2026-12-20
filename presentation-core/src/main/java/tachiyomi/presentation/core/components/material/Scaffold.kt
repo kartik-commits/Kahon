@@ -1,6 +1,7 @@
 package tachiyomi.presentation.core.components.material
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.FabPosition
@@ -9,6 +10,7 @@ import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -25,6 +27,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+
+val LocalTopBarBanner = compositionLocalOf<(@Composable () -> Unit)?> { null }
 
 @Composable
 fun Scaffold(
@@ -82,7 +86,12 @@ fun Scaffold(
 
     androidx.compose.material3.Scaffold(
         modifier = modifier.nestedScroll(topBarConnection),
-        topBar = { topBar(resolvedTopBarScrollBehavior) },
+        topBar = {
+            Column {
+                topBar(resolvedTopBarScrollBehavior)
+                LocalTopBarBanner.current?.invoke()
+            }
+        },
         bottomBar = bottomBar,
         snackbarHost = snackbarHost,
         floatingActionButton = {

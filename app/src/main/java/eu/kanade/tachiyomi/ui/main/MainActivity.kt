@@ -64,6 +64,9 @@ import eu.kanade.presentation.components.AppStateBanners
 import eu.kanade.presentation.components.DownloadedOnlyBannerBackgroundColor
 import eu.kanade.presentation.components.IncognitoModeBannerBackgroundColor
 import eu.kanade.presentation.components.IndexingBannerBackgroundColor
+import eu.kanade.presentation.components.LowStorageWarningBannerProvider
+import eu.kanade.presentation.components.LowStorageWarningDialog
+import eu.kanade.presentation.components.rememberLowStorageWarningState
 import eu.kanade.presentation.manga.components.PinchZoomOverlayHost
 import eu.kanade.presentation.more.AppMigratingScreen
 import eu.kanade.presentation.more.settings.screen.browse.ExtensionStoreDeepLinkEvent
@@ -209,6 +212,10 @@ class MainActivity : BaseActivity() {
             }
 
             val context = LocalContext.current
+            val lowStorageWarning = rememberLowStorageWarningState(
+                dontShowAgainPreference = preferences.lowStorageWarningDontShowAgain,
+                enabled = !isBenchmarkBuildType,
+            )
 
             var incognito by remember { mutableStateOf(false) }
             val downloadOnly by preferences.downloadedOnly.collectAsState()
@@ -278,25 +285,31 @@ class MainActivity : BaseActivity() {
                         // Consume insets already used by app state banners
                         Box {
                             val slideDistance = rememberSlideDistance()
-                            NavigatorDisplay(
-                                navigator = navigator,
-                                sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
-                                transitionSpec = { materialSharedAxisX(forward = true, slideDistance = slideDistance) },
-                                popTransitionSpec = { materialSharedAxisX(forward = false, slideDistance = slideDistance) },
-                                predictivePopTransitionSpec = { predictiveBackPop() },
-                                entryDecorators = listOf(
-                                    rememberSaveableStateHolderNavEntryDecorator(),
-                                    rememberViewModelStoreNavEntryDecorator(),
-                                    resultEventBusNavEntryDecorator,
-                                    rememberPredictiveBackNavEntryDecorator(navigator),
-                                ),
-                                entryProvider = entryProvider {
-                                    appEntries()
-                                },
-                                modifier = Modifier
-                                    .padding(contentPadding)
-                                    .consumeWindowInsets(contentPadding),
-                            )
+                            LowStorageWarningBannerProvider(state = lowStorageWarning) {
+                                NavigatorDisplay(
+                                    navigator = navigator,
+                                    sceneStrategies = listOf(twoPaneStrategy, overlaySheetSceneStrategy),
+                                    transitionSpec = {
+                                        materialSharedAxisX(forward = true, slideDistance = slideDistance)
+                                    },
+                                    popTransitionSpec = {
+                                        materialSharedAxisX(forward = false, slideDistance = slideDistance)
+                                    },
+                                    predictivePopTransitionSpec = { predictiveBackPop() },
+                                    entryDecorators = listOf(
+                                        rememberSaveableStateHolderNavEntryDecorator(),
+                                        rememberViewModelStoreNavEntryDecorator(),
+                                        resultEventBusNavEntryDecorator,
+                                        rememberPredictiveBackNavEntryDecorator(navigator),
+                                    ),
+                                    entryProvider = entryProvider {
+                                        appEntries()
+                                    },
+                                    modifier = Modifier
+                                        .padding(contentPadding)
+                                        .consumeWindowInsets(contentPadding),
+                                )
+                            }
 
                             // Draw navigation bar scrim when needed
                             if (remember { isNavigationBarNeedsScrim() }) {
@@ -337,6 +350,7 @@ class MainActivity : BaseActivity() {
                     if (!isBenchmarkBuildType) {
                         if (isLaunch) CheckForUpdates()
                         ShowOnboarding()
+                        LowStorageWarningDialog(state = lowStorageWarning)
                     }
                 }
             }
